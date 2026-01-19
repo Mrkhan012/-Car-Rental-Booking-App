@@ -153,10 +153,12 @@ class CarCard extends StatelessWidget {
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                     ),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
@@ -164,7 +166,7 @@ class CarCard extends StatelessWidget {
                                   '\$${car.pricePerDay.toStringAsFixed(0)}',
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 24,
+                                    fontSize: 22,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -179,23 +181,27 @@ class CarCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
-                        // Specs Row
-                        Row(
+                        const SizedBox(height: 12),
+                        // Specs Row - Using Wrap to prevent overflow
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
                           children: [
                             _buildSpecItem(
                               Icons.person_outline,
-                              '${car.seats} Seats',
+                              '${car.seats}',
                             ),
-                            const SizedBox(width: 16),
                             _buildSpecItem(
                               Icons.settings_outlined,
-                              car.transmission,
+                              car.transmission.length > 6
+                                  ? car.transmission.substring(0, 4)
+                                  : car.transmission,
                             ),
-                            const SizedBox(width: 16),
                             _buildSpecItem(
                               Icons.local_gas_station_outlined,
-                              car.fuelType,
+                              car.fuelType.length > 8
+                                  ? car.fuelType.substring(0, 6)
+                                  : car.fuelType,
                             ),
                           ],
                         ),
@@ -213,10 +219,10 @@ class CarCard extends StatelessWidget {
 
   Widget _buildSpecItem(IconData icon, String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -224,14 +230,14 @@ class CarCard extends StatelessWidget {
           Icon(
             icon,
             color: Colors.white.withValues(alpha: 0.7),
-            size: 16,
+            size: 14,
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
           Text(
             text,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.8),
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w500,
             ),
           ),
