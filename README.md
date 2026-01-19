@@ -398,16 +398,7 @@ The app follows a clean architecture pattern:
 - [x] ~~Local storage persistence~~ (Completed)
 - [x] ~~Responsive design~~ (Completed)
 - [x] ~~Splash screen~~ (Completed)
-- [ ] Backend integration (Firebase/REST API)
-- [ ] Payment gateway integration
-- [ ] Push notifications
-- [ ] Car search and filters
-- [ ] Booking history page
-- [ ] User profile management
-- [ ] Reviews and ratings
-- [ ] Multi-language support
-- [ ] Dark/Light theme toggle
-- [ ] Favorites/Wishlist
+-
 
 ## License
 
