@@ -1,11 +1,12 @@
 # CarRent - Premium Car Rental App
 
-A modern, visually stunning car rental booking application built with Flutter. Features a glassmorphism UI design with smooth user experience.
+A modern, visually stunning car rental booking application built with Flutter. Features a glassmorphism UI design with smooth user experience and full responsiveness for all device types.
 
 ## Features
 
 ### Core Features
-- **Mock Authentication** - Simple login system (no backend required)
+- **User Authentication** - Login and Signup with local storage persistence
+- **Session Management** - Auto-login using SharedPreferences
 - **Car Catalog** - Browse 8 premium cars with detailed information
 - **Car Details** - View specifications, features, pricing, and availability
 - **Booking System** - Complete booking flow with date and location selection
@@ -15,8 +16,16 @@ A modern, visually stunning car rental booking application built with Flutter. F
 - **Glassmorphism Design** - Modern frosted glass effect throughout the app
 - **Dark Theme** - Eye-friendly dark color scheme with purple/teal accents
 - **Gradient Backgrounds** - Beautiful gradient transitions
-- **Responsive Layout** - Adapts to different screen sizes
+- **Fully Responsive** - Adapts to mobile, tablet, and desktop screens
+- **Splash Screen** - Animated loading screen with auto-login check
 - **Image Fallbacks** - Graceful handling of network image failures
+
+### New Features Added
+- **Signup Page** - Complete user registration with validation
+- **Local Storage** - SharedPreferences for persistent user data
+- **Responsive Utils** - Helper class for adaptive layouts
+- **Grid/List Toggle** - Automatic grid layout on tablets/desktop
+- **Social Login UI** - Google and Apple sign-in buttons (UI ready)
 
 ## Tech Stack
 
@@ -25,6 +34,7 @@ A modern, visually stunning car rental booking application built with Flutter. F
 | **Flutter** | Cross-platform UI framework |
 | **Dart** | Programming language |
 | **Riverpod** | State management |
+| **SharedPreferences** | Local data persistence |
 | **Google Fonts** | Typography (Poppins) |
 | **intl** | Date formatting |
 
@@ -32,7 +42,7 @@ A modern, visually stunning car rental booking application built with Flutter. F
 
 ```
 lib/
-├── main.dart                    # App entry point
+├── main.dart                    # App entry point with initialization
 │
 ├── data/
 │   └── mock_data.dart           # Mock car data & locations
@@ -43,16 +53,24 @@ lib/
 │   └── user_model.dart          # User data model
 │
 ├── providers/
-│   ├── auth_provider.dart       # Authentication state management
+│   ├── auth_provider.dart       # Authentication with local storage
 │   ├── car_provider.dart        # Car list & selection state
 │   └── booking_provider.dart    # Booking form & history state
 │
 ├── screens/
-│   ├── login_screen.dart        # Welcome/Login page
-│   ├── car_list_screen.dart     # Car catalog page
+│   ├── splash_screen.dart       # Animated splash with auto-login
+│   ├── login_screen.dart        # Login page (responsive)
+│   ├── signup_screen.dart       # Registration page (responsive)
+│   ├── car_list_screen.dart     # Car catalog (grid/list adaptive)
 │   ├── car_detail_screen.dart   # Car details page
 │   ├── booking_form_screen.dart # Booking form page
 │   └── booking_confirmation_screen.dart # Confirmation page
+│
+├── services/
+│   └── local_storage_service.dart # SharedPreferences wrapper
+│
+├── utils/
+│   └── responsive.dart          # Responsive design utilities
 │
 ├── theme/
 │   ├── app_colors.dart          # Color palette definitions
@@ -67,12 +85,59 @@ lib/
     └── gradient_background.dart # Gradient background wrapper
 ```
 
+## Responsive Design
+
+The app uses a custom `Responsive` utility class for adaptive layouts:
+
+```dart
+// Device type detection
+Responsive.isMobile(context)   // < 600px
+Responsive.isTablet(context)   // 600px - 1200px
+Responsive.isDesktop(context)  // > 1200px
+
+// Responsive sizing
+Responsive.fontSize(context, 16)      // Adaptive font size
+Responsive.padding(context)           // Adaptive padding
+Responsive.spacing(context)           // Adaptive spacing
+Responsive.iconSize(context)          // Adaptive icon size
+Responsive.borderRadius(context)      // Adaptive border radius
+Responsive.gridColumns(context)       // Grid columns based on width
+```
+
+### Breakpoints
+| Device | Width | Layout |
+|--------|-------|--------|
+| Mobile | < 600px | Single column list |
+| Tablet | 600-1200px | 2 column grid |
+| Desktop | > 1200px | 3 column grid |
+
+## Local Storage (SharedPreferences)
+
+### LocalStorageService Methods
+
+```dart
+// Initialize (call in main.dart)
+await LocalStorageService.init();
+
+// User session
+LocalStorageService.saveUser(user);
+LocalStorageService.getUser();
+LocalStorageService.isLoggedIn();
+LocalStorageService.clearUser();
+
+// User registration
+LocalStorageService.registerUser(name, email, password);
+LocalStorageService.validateLogin(email, password);
+LocalStorageService.emailExists(email);
+LocalStorageService.getRegisteredUsers();
+```
+
 ## State Management (Riverpod)
 
 ### Providers Used
 
 ```dart
-// Authentication
+// Authentication (with local storage)
 final authProvider = StateNotifierProvider<AuthNotifier, User?>
 
 // Car Data
@@ -186,6 +251,9 @@ flutter build appbundle --release
 
 # iOS
 flutter build ios --release
+
+# Web
+flutter build web --release
 ```
 
 ## Mock Data
@@ -203,22 +271,42 @@ The app includes 8 pre-configured cars:
 | Toyota | Camry | $65 | 5 | Hybrid |
 | Ford | Mustang GT | $140 | 4 | Petrol |
 
+## Authentication Flow
+
+### First Time User
+1. Open app → Splash Screen
+2. Auto-redirect to Login Screen
+3. Click "Sign Up" → Registration
+4. Fill form → Submit → Auto-login → Car List
+
+### Returning User (Registered)
+1. Open app → Splash Screen
+2. Check local storage → User found
+3. Auto-redirect to Car List
+
+### Login
+1. Enter registered email/password
+2. Validate against local storage
+3. Save session → Navigate to Car List
+
 ## Demo Credentials
 
-Use any email and password (minimum 4 characters) to log in.
+**Option 1: Register a new account**
+- Fill in the signup form with any valid details
 
-Example:
+**Option 2: Quick demo (if no users registered)**
 - Email: `demo@test.com`
-- Password: `1234`
+- Password: `1234` (minimum 4 characters)
 
 ## Dependencies
 
 ```yaml
 dependencies:
-  flutter_riverpod: ^2.5.1    # State management
-  intl: ^0.19.0               # Date formatting
-  google_fonts: ^6.2.1        # Custom typography
-  cupertino_icons: ^1.0.8     # iOS-style icons
+  flutter_riverpod: ^2.5.1       # State management
+  shared_preferences: ^2.3.4    # Local storage
+  intl: ^0.19.0                 # Date formatting
+  google_fonts: ^6.2.1          # Custom typography
+  cupertino_icons: ^1.0.8       # iOS-style icons
 ```
 
 ## Architecture
@@ -233,6 +321,9 @@ The app follows a clean architecture pattern:
 │           State Layer                    │
 │  (Riverpod Providers)                    │
 ├─────────────────────────────────────────┤
+│          Service Layer                   │
+│  (LocalStorageService)                   │
+├─────────────────────────────────────────┤
 │           Data Layer                     │
 │  (Models & Mock Data)                    │
 └─────────────────────────────────────────┘
@@ -240,67 +331,83 @@ The app follows a clean architecture pattern:
 
 ## App Screens
 
-### 1. Login Screen
+### 1. Splash Screen (NEW)
+- Animated logo appearance
+- Loading indicator
+- Auto-login check
+- Smooth transition to next screen
+
+### 2. Login Screen
 - App logo with branding
 - Email and password fields
 - Form validation
-- Mock authentication
+- Social login buttons (UI ready)
+- Link to signup page
+- Responsive layout
 
-### 2. Car List Screen
+### 3. Signup Screen (NEW)
+- Full name, email, password fields
+- Password confirmation
+- Terms & conditions checkbox
+- Social signup buttons (UI ready)
+- Link to login page
+- Form validation
+- Responsive layout
+
+### 4. Car List Screen
 - User greeting header
+- Logout button
 - Search bar (UI ready)
 - Stats cards (Total cars, Available, Rating)
-- Scrollable car cards with:
-  - Car image
-  - Availability badge
-  - Rating badge
-  - Brand and model name
-  - Price per day
-  - Specs (seats, transmission, fuel)
+- Adaptive layout (List on mobile, Grid on tablet/desktop)
+- Car cards with full details
 
-### 3. Car Detail Screen
+### 5. Car Detail Screen
 - Large car image
 - Brand and model info
 - Availability status
-- Rating display
-- Price per day
+- Rating and price display
 - Specifications section
 - Description
 - Features list with chips
 - Book Now button
 
-### 4. Booking Form Screen
+### 6. Booking Form Screen
 - Car summary card
 - Customer name input
 - Date pickers (Pickup & Drop-off)
 - Location dropdowns
-- Price calculation
+- Dynamic price calculation
 - Confirm booking button
 
-### 5. Booking Confirmation Screen
-- Success animation
+### 7. Booking Confirmation Screen
+- Success icon with animation
 - Booking ID
 - Vehicle details
 - Customer information
 - Rental period
 - Pickup/Drop-off locations
 - Payment summary
-- Total amount
+- Total amount highlight
 - Back to home button
 - Download receipt option
 
 ## Future Enhancements
 
+- [x] ~~User registration~~ (Completed)
+- [x] ~~Local storage persistence~~ (Completed)
+- [x] ~~Responsive design~~ (Completed)
+- [x] ~~Splash screen~~ (Completed)
 - [ ] Backend integration (Firebase/REST API)
-- [ ] User registration
 - [ ] Payment gateway integration
 - [ ] Push notifications
 - [ ] Car search and filters
-- [ ] Booking history
+- [ ] Booking history page
 - [ ] User profile management
 - [ ] Reviews and ratings
 - [ ] Multi-language support
 - [ ] Dark/Light theme toggle
+- [ ] Favorites/Wishlist
 
 ## License
 
@@ -308,4 +415,4 @@ This project is open source and available under the MIT License.
 
 ---
 
-**Note:** This is an MVP (Minimum Viable Product) demonstration app. No real transactions or bookings are processed.
+**Note:** This is an MVP (Minimum Viable Product) demonstration app. No real transactions or bookings are processed. User data is stored locally on device using SharedPreferences.

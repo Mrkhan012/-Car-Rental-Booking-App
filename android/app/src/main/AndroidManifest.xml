@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="car_booking_app"
+        android:label="CARBOOK"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

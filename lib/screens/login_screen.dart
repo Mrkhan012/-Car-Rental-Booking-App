@@ -6,7 +6,9 @@ import '../widgets/glass_container.dart';
 import '../widgets/glass_text_field.dart';
 import '../widgets/glass_button.dart';
 import '../theme/app_colors.dart';
+import '../utils/responsive.dart';
 import 'car_list_screen.dart';
+import 'signup_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -34,21 +36,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     setState(() => _isLoading = true);
 
-    final success = await ref.read(authProvider.notifier).login(
+    final result = await ref.read(authProvider.notifier).login(
           _emailController.text.trim(),
           _passwordController.text,
         );
 
     setState(() => _isLoading = false);
 
-    if (success && mounted) {
+    if (result['success'] && mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const CarListScreen()),
       );
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Login failed. Please try again.'),
+        SnackBar(
+          content: Text(result['message'] ?? 'Login failed'),
           backgroundColor: AppColors.error,
         ),
       );
@@ -57,31 +59,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final padding = Responsive.padding(context);
+    final isSmallScreen = MediaQuery.of(context).size.width < 360;
+    final logoSize = Responsive.fontSize(context, 100);
+
     return Scaffold(
       body: GradientBackground(
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(padding),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 40),
+                  SizedBox(height: Responsive.height(context, 4)),
                   // Logo and Title
                   Center(
                     child: Column(
                       children: [
                         Container(
-                          width: 100,
-                          height: 100,
+                          width: logoSize.clamp(80, 120),
+                          height: logoSize.clamp(80, 120),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: AppColors.primaryGradient,
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
-                            borderRadius: BorderRadius.circular(25),
+                            borderRadius: BorderRadius.circular(
+                              Responsive.borderRadius(context, base: 25),
+                            ),
                             boxShadow: [
                               BoxShadow(
                                 color: AppColors.primary.withValues(alpha: 0.4),
@@ -90,27 +98,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                             ],
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.directions_car_rounded,
-                            size: 50,
+                            size: Responsive.iconSize(context, base: 50),
                             color: Colors.white,
                           ),
                         ),
-                        const SizedBox(height: 24),
-                        const Text(
+                        SizedBox(height: Responsive.spacing(context, multiplier: 2.5)),
+                        Text(
                           'CarRent',
                           style: TextStyle(
-                            fontSize: 36,
+                            fontSize: Responsive.fontSize(context, 36),
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                             letterSpacing: 2,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: Responsive.spacing(context)),
                         Text(
                           'Premium Car Rental Service',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: Responsive.fontSize(context, 14),
                             color: Colors.white.withValues(alpha: 0.7),
                             letterSpacing: 1,
                           ),
@@ -118,28 +126,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 60),
+                  SizedBox(height: Responsive.height(context, 6)),
                   // Welcome Text
-                  const Text(
+                  Text(
                     'Welcome Back',
                     style: TextStyle(
-                      fontSize: 28,
+                      fontSize: Responsive.fontSize(context, 28),
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: Responsive.spacing(context)),
                   Text(
                     'Sign in to continue your journey',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: Responsive.fontSize(context, 14),
                       color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: Responsive.height(context, 3)),
                   // Login Form
                   GlassContainer(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(isSmallScreen ? 16 : 24),
+                    borderRadius: Responsive.borderRadius(context, base: 24),
                     child: Column(
                       children: [
                         GlassTextField(
@@ -157,7 +166,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: Responsive.spacing(context, multiplier: 1.5)),
                         GlassTextField(
                           controller: _passwordController,
                           hintText: 'Password',
@@ -181,7 +190,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: Responsive.spacing(context)),
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton(
@@ -190,12 +199,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               'Forgot Password?',
                               style: TextStyle(
                                 color: AppColors.primary.withValues(alpha: 0.9),
-                                fontSize: 13,
+                                fontSize: Responsive.fontSize(context, 13),
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        SizedBox(height: Responsive.spacing(context, multiplier: 2)),
                         GlassButton(
                           text: 'Sign In',
                           onPressed: _handleLogin,
@@ -205,32 +214,84 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  SizedBox(height: Responsive.height(context, 3)),
+                  // Divider with OR
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 1,
+                          color: Colors.white.withValues(alpha: 0.2),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: Responsive.spacing(context, multiplier: 2),
+                        ),
+                        child: Text(
+                          'OR',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.5),
+                            fontSize: Responsive.fontSize(context, 12),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Container(
+                          height: 1,
+                          color: Colors.white.withValues(alpha: 0.2),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: Responsive.height(context, 3)),
+                  // Social Login Buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildSocialButton(
+                          icon: Icons.g_mobiledata_rounded,
+                          label: 'Google',
+                          onTap: () {},
+                        ),
+                      ),
+                      SizedBox(width: Responsive.spacing(context, multiplier: 1.5)),
+                      Expanded(
+                        child: _buildSocialButton(
+                          icon: Icons.apple_rounded,
+                          label: 'Apple',
+                          onTap: () {},
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: Responsive.height(context, 2)),
                   // Demo Account Info
                   GlassContainer(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.all(Responsive.spacing(context, multiplier: 1.5)),
                     opacity: 0.05,
+                    borderRadius: Responsive.borderRadius(context),
                     child: Row(
                       children: [
                         Icon(
                           Icons.info_outline,
                           color: AppColors.primary.withValues(alpha: 0.8),
-                          size: 20,
+                          size: Responsive.iconSize(context, base: 20),
                         ),
-                        const SizedBox(width: 12),
+                        SizedBox(width: Responsive.spacing(context)),
                         Expanded(
                           child: Text(
-                            'Demo: Use any email and password (4+ chars)',
+                            'Demo: Register or use any email/password (4+ chars)',
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 12,
+                              fontSize: Responsive.fontSize(context, 12),
                             ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: Responsive.height(context, 3)),
                   // Sign Up Link
                   Center(
                     child: Row(
@@ -240,21 +301,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           "Don't have an account? ",
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.7),
-                            fontSize: 14,
+                            fontSize: Responsive.fontSize(context, 14),
                           ),
                         ),
                         TextButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const SignupScreen(),
+                              ),
+                            );
+                          },
                           style: TextButton.styleFrom(
                             padding: EdgeInsets.zero,
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          child: const Text(
+                          child: Text(
                             'Sign Up',
                             style: TextStyle(
                               color: AppColors.primary,
-                              fontSize: 14,
+                              fontSize: Responsive.fontSize(context, 14),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -262,10 +329,46 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
                     ),
                   ),
+                  SizedBox(height: Responsive.spacing(context, multiplier: 2)),
                 ],
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSocialButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: GlassContainer(
+        padding: EdgeInsets.symmetric(
+          vertical: Responsive.spacing(context, multiplier: 1.5),
+        ),
+        borderRadius: Responsive.borderRadius(context),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              color: Colors.white,
+              size: Responsive.iconSize(context),
+            ),
+            SizedBox(width: Responsive.spacing(context)),
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: Responsive.fontSize(context, 14),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       ),
     );
